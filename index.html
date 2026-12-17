@@ -10,60 +10,18 @@
 <meta property="og:image" content="https://guifaccioli.github.io/abyssal-covenant-jogo/img/capa.jpg">
 <meta name="theme-color" content="#0a1428">
 <link rel="icon" href="img/logo.webp">
-<style>
-@font-face{font-family:Titulo;src:url(img/AbyssalTitulo-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:Texto;src:url(img/AbyssalTexto-Medium.woff2) format("woff2");font-display:swap}
-:root{--noite:#0a1428;--agua:#0c2f3a;--ouro:#e2a94a;--osso:#ece3cf;--nevoa:#a9bccb}
-*{box-sizing:border-box;margin:0}
-body{background:var(--noite);color:var(--osso);font:1.125rem/1.6 Texto,Georgia,serif}
-img{display:block;max-width:100%;height:auto}
-a{color:var(--ouro)}
-a:focus-visible{outline:3px solid var(--osso);outline-offset:4px}
-h2{font:700 clamp(2rem,4.5vw,3.25rem)/1.1 Titulo,serif;color:var(--ouro);text-wrap:balance}
-.largura{width:min(1120px,100% - 3rem);margin-inline:auto}
-
-.abertura{min-height:min(100svh,58rem);display:grid;align-items:center;background:linear-gradient(to bottom,transparent 70%,var(--noite)),url(img/bg-menu.webp) 70% 50%/cover}
-.entrada{width:min(34rem,100%);padding:3rem 0 6rem}
-.entrada p{font-size:1.3rem;line-height:1.5;margin:1.75rem 0 1.5rem;max-width:30rem}
-.baixar{display:grid;place-items:center;width:min(30rem,100%);aspect-ratio:900/170;background:url(img/botao.webp) center/100% 100%;color:var(--osso);font:700 clamp(1.25rem,5vw,1.65rem)/1 Titulo,serif;text-decoration:none;text-shadow:0 2px 3px #001}
-.baixar:hover{filter:brightness(1.2)}
-.baixar:active{transform:translateY(2px)}
-.entrada .nota{font-size:1rem;color:var(--nevoa);margin:1rem 0 0}
-
-.sala{padding:5rem 0;display:grid;grid-template-columns:1.1fr 1fr;gap:3.5rem;align-items:center}
-.sala ol{list-style:none;padding:0;margin-top:2rem;counter-reset:p}
-.sala li{counter-increment:p;position:relative;padding:0 0 1.5rem 3.5rem}
-.sala li::before{content:counter(p);position:absolute;left:0;top:-.15rem;font:700 2.2rem/1 Titulo,serif;color:var(--ouro)}
-.sala strong{display:block;font-weight:400;color:#fff;font-size:1.25rem}
-.sala li span{color:var(--nevoa)}
-.herois{display:flex;justify-content:center;align-items:flex-end;filter:drop-shadow(0 24px 18px #0008)}
-.herois img{width:40%;height:auto}
-.herois img+img{margin-left:-8%}
-.herois img:nth-child(2){position:relative;z-index:1;width:42%}
-
-.mapa{background:var(--agua);padding:5rem 0}
-.mapa p{max-width:42rem;margin:1rem 0 2rem}
-.mapa img{width:100%;height:auto;border:3px solid #8a6530}
-
-.saber{padding:5rem 0 4rem;display:grid;grid-template-columns:1fr 1.6fr;gap:2rem 3.5rem}
-.saber dt{color:#fff;font-size:1.25rem}
-.saber dd{margin:0 0 1.5rem;color:var(--nevoa);max-width:40rem}
-footer{padding:0 0 3rem;color:var(--nevoa);font-size:1rem}
-@media(max-width:800px){
- .abertura{background-position:bottom,82% 50%;background-image:linear-gradient(to bottom,#0a142899,#0a142888 60%,var(--noite)),url(img/bg-menu.webp)}
- .entrada{padding:2rem 0 4rem}
- .sala,.saber{grid-template-columns:1fr}
- .sala,.saber,.mapa{padding-block:3.5rem}
- .herois{order:-1}
-}
-</style>
+<link rel="stylesheet" href="estilo.css">
 </head>
 <body>
+<nav class="abas" aria-label="Páginas"><ul class="largura">
+ <li><a href="./" aria-current="page">O jogo</a></li>
+ <li><a href="atualizacoes.html">Atualizações</a></li>
+</ul></nav>
 <header class="abertura"><div class="largura"><div class="entrada">
  <h1><img src="img/logo.webp" width="1000" height="635" alt="Abyssal Covenant"></h1>
  <p>Monte seu baralho, escolha o caminho e desça ao Abismo. Sozinho ou com até 3 amigos.</p>
  <a class="baixar" href="https://github.com/GuiFaccioli/abyssal-covenant-jogo/releases/latest/download/AbyssalCovenant-Windows.zip">Baixar para Windows</a>
- <p class="nota">Grátis, 705 MB. Versão de teste, só em português.</p>
+ <p class="nota">Grátis, 705 MB. Versão de teste 2, só em português. <a href="atualizacoes.html">Veja o que mudou</a>.</p>
 </div></div></header>
 
 <main>
@@ -87,7 +45,7 @@ footer{padding:0 0 3rem;color:var(--nevoa);font-size:1rem}
 <section class="mapa"><div class="largura">
  <h2>O caminho é decidido no voto</h2>
  <p>Cada um escolhe para onde quer ir e o rosto do herói aparece no mapa. Sem acordo, o jogo sorteia, e o caminho com mais votos tem mais chance.</p>
- <img src="img/mapa.webp" width="1920" height="1080" loading="lazy" alt="Mapa do primeiro ato, com quatro jogadores votando em caminhos diferentes">
+ <img src="img/mapa.webp" width="1920" height="1080" loading="lazy" alt="Mapa do primeiro ato em pergaminho, com quatro jogadores votando em caminhos diferentes">
 </div></section>
 
 <section class="saber largura">
