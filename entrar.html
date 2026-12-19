@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Entrar no Abyssal Covenant</title>
+<link rel="icon" href="img/logo.webp">
+<link rel="stylesheet" href="estilo.css?v=3">
+<style>
+.conta{min-height:100svh}
+.conta h1 img{width:min(22rem,80%)}
+.conta h2{margin-top:1.5rem;font-size:clamp(1.8rem,4vw,2.6rem)}
+.conta p{margin:1rem 0 1.5rem}
+.conta button{border:0;cursor:pointer;background-color:transparent}
+.conta button:disabled{filter:grayscale(1) brightness(.7);cursor:default}
+.conta button:focus-visible{outline:3px solid var(--osso);outline-offset:4px}
+.conta .trocar{width:auto;aspect-ratio:auto;background:none;color:var(--ouro);font:1rem Texto,serif;text-decoration:underline;padding:.75rem 0;margin-top:.5rem}
+.conta .erro{color:#e07a6e;font-size:1.05rem;min-height:1.6em;margin:1rem 0 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="abertura conta"><div class="largura"><div class="entrada">
+ <h1><img src="img/logo.webp" width="1000" height="635" alt="Abyssal Covenant"></h1>
+ <h2 id="titulo">Carregando…</h2>
+ <p id="texto" aria-live="polite"></p>
+ <button id="acao" class="baixar" type="button" hidden></button>
+ <button id="trocar" class="trocar" type="button" hidden>Usar outra conta</button>
+ <p id="erro" class="erro" role="alert"></p>
+</div></div></main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { firebaseConfig } from "./firebaseConfig.js";
+
+const $ = id => document.getElementById(id);
+const auth = getAuth(initializeApp(firebaseConfig));
+auth.languageCode = "pt-BR";
+
+// O jogo abre esta página com #porta=N&pedido=X. Só entregamos ao próprio computador, e só depois de um clique.
+const pedido = new URLSearchParams(location.hash.slice(1));
+const porta = Number(pedido.get("porta"));
+const codigo = pedido.get("pedido") || "";
+const doJogo = Number.isInteger(porta) && porta >= 1024 && porta <= 65535 && /^[A-Za-z0-9_-]{22,128}$/.test(codigo);
+let usuario = null;
+
+function mostrar() {
+  $("acao").hidden = false;
+  $("trocar").hidden = !usuario;
+  if (!usuario) {
+    $("titulo").textContent = "Entre na sua conta";
+    $("texto").textContent = "É a mesma conta em qualquer computador. Em breve, seu progresso e suas conquistas ficam salvos nela. Do Google, usamos só seu nome e e-mail, para identificar a conta.";
+    $("acao").textContent = "Entrar com Google";
+    return;
+  }
+  $("titulo").textContent = "Você entrou";
+  $("texto").textContent = `Conta: ${usuario.email}. Só você vê este e-mail.`;
+  $("acao").textContent = "Continuar no jogo";
+  $("acao").hidden = !doJogo;
+}
+
+async function entregar() {
+  // Formulário, e não endereço: assim o login não fica no histórico do navegador.
+  const form = document.createElement("form");
+  form.method = "post";
+  form.action = `http://127.0.0.1:${porta}/`;
+  for (const [name, value] of Object.entries({ pedido: codigo, login: await usuario.getIdToken(true) })) {
+    const campo = Object.assign(document.createElement("input"), { type: "hidden", name, value });
+    form.append(campo);
+  }
+  document.body.append(form);
+  form.submit();
+}
+
+const ERROS = {
+  "auth/popup-closed-by-user": "A janela do Google foi fechada antes de terminar.",
+  "auth/cancelled-popup-request": "",
+  "auth/popup-blocked": "O navegador bloqueou a janela do Google. Libere pop-ups para esta página e tente de novo.",
+  "auth/network-request-failed": "Sem conexão. Confira a internet e tente de novo.",
+};
+async function tentar(fazer) {
+  $("erro").textContent = "";
+  $("acao").disabled = true;
+  try { await fazer(); }
+  catch (e) { $("erro").textContent = ERROS[e.code] ?? `Não deu para entrar (${e.code || e.message}).`; }
+  finally { $("acao").disabled = false; }
+}
+async function google() {
+  const provedor = new GoogleAuthProvider();
+  provedor.setCustomParameters({ prompt: "select_account" });
+  usuario = (await signInWithPopup(auth, provedor)).user;
+  mostrar();
+  if (doJogo) await entregar();
+}
+
+$("acao").onclick = () => tentar(usuario ? entregar : google);
+$("trocar").onclick = () => tentar(() => signOut(auth));
+onAuthStateChanged(auth, u => { usuario = u; mostrar(); });
+</script>
+</body>
+</html>
