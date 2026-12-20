@@ -21,6 +21,19 @@
 </style>
 </head>
 <body>
+<script>
+// Segundo tempo da entrega: enviar o formulário com a página ainda carregando troca a entrada do histórico em vez de
+// criar outra. Com uma entrada só, o navegador deixa a aba se fechar no fim, e o endereço local não fica guardado.
+const entrega = location.search === "?entregar" && sessionStorage.getItem("entrega");
+sessionStorage.removeItem("entrega");
+if (entrega) {
+  const { porta, ...campos } = JSON.parse(entrega);
+  const form = Object.assign(document.createElement("form"), { method: "post", action: `http://127.0.0.1:${porta}/` });
+  for (const [name, value] of Object.entries(campos)) form.append(Object.assign(document.createElement("input"), { type: "hidden", name, value }));
+  document.body.append(form);
+  form.submit();
+}
+</script>
 <main class="abertura conta"><div class="largura"><div class="entrada">
  <h1><img src="img/logo.webp" width="1000" height="635" alt="Abyssal Covenant"></h1>
  <h2 id="titulo">Carregando…</h2>
@@ -45,7 +58,16 @@ const codigo = pedido.get("pedido") || "";
 const doJogo = Number.isInteger(porta) && porta >= 1024 && porta <= 65535 && /^[A-Za-z0-9_-]{22,128}$/.test(codigo);
 let usuario = null;
 
+// O jogo devolve a aba para cá com #pronto ou #recusado.
+const volta = { "#pronto": ["Pronto, você entrou", "Volte para o jogo. Esta aba já pode ser fechada."],
+  "#recusado": ["Este login venceu", "Volte para o jogo e clique em Entrar com Google de novo."] }[location.hash];
+if (location.hash === "#pronto") window.close();
+
 function mostrar() {
+  if (entrega || volta) {
+    [$("titulo").textContent, $("texto").textContent] = volta ?? ["Voltando para o jogo…", ""];
+    return;
+  }
   $("acao").hidden = false;
   $("trocar").hidden = !usuario;
   if (!usuario) {
@@ -61,16 +83,9 @@ function mostrar() {
 }
 
 async function entregar() {
-  // Formulário, e não endereço: assim o login não fica no histórico do navegador.
-  const form = document.createElement("form");
-  form.method = "post";
-  form.action = `http://127.0.0.1:${porta}/`;
-  for (const [name, value] of Object.entries({ pedido: codigo, login: await usuario.getIdToken(true) })) {
-    const campo = Object.assign(document.createElement("input"), { type: "hidden", name, value });
-    form.append(campo);
-  }
-  document.body.append(form);
-  form.submit();
+  // O login passa pela memória desta aba, nunca pelo endereço, e é apagado assim que a página recarrega.
+  sessionStorage.setItem("entrega", JSON.stringify({ porta, pedido: codigo, login: await usuario.getIdToken(true) }));
+  location.replace("entrar.html?entregar");
 }
 
 const ERROS = {
